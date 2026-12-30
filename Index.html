@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081321">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SleepListen">
+<title>SleepListen</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#122238;--panel2:#1a304a;--blue:#69baff;--muted:#9db0c5;--white:#f4f8fc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#183454 0%,var(--bg) 58%);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100dvh}
+main{max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 22px calc(env(safe-area-inset-bottom) + 22px);min-height:100vh;display:flex;flex-direction:column;gap:18px}
+header{display:flex;align-items:center;justify-content:space-between;color:var(--blue);font-size:14px;font-weight:800;letter-spacing:3px}
+header small{letter-spacing:0;color:var(--muted);font-weight:500;font-size:12px}
+.cover{width:128px;height:128px;border-radius:26px;margin:10px auto 0;background:linear-gradient(145deg,#244c70,#101d31);display:grid;place-items:center;box-shadow:0 16px 40px #0006}
+.cover svg{width:66px;height:66px;fill:none;stroke:#9bd2ff;stroke-width:1.6}
+h1{font-size:23px;text-align:center;margin:0;overflow-wrap:anywhere}.sub{text-align:center;color:var(--muted);font-size:14px;margin-top:-10px}
+.track{background:#ffffff18;height:5px;border-radius:8px;overflow:hidden}.bar{height:100%;width:0;background:var(--blue);border-radius:8px}
+.times{display:flex;justify-content:space-between;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}
+.panel{background:#122238d9;border:1px solid #ffffff12;border-radius:22px;padding:16px}
+.controls{display:flex;justify-content:center;align-items:center;gap:22px}.smallbtn{background:var(--panel2);border:0;color:var(--white);border-radius:16px;padding:13px 15px;font-size:14px;font-weight:700}
+.hold{width:100%;min-height:145px;border:0;border-radius:26px;background:linear-gradient(145deg,#2377b8,#145083);color:white;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;box-shadow:0 12px 30px #0005;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .12s,transform .12s}
+.hold.active{background:linear-gradient(145deg,#2996d9,#17669e);transform:scale(.985)}
+.hold .symbol{font-size:38px;line-height:1}.hold strong{font-size:19px;letter-spacing:1px}.hold span{font-size:12px;opacity:.85}
+button:focus-visible,input:focus-visible{outline:3px solid #9bd2ff;outline-offset:3px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button,.importbtn{background:#1b3048;border:1px solid #ffffff18;color:var(--white);border-radius:14px;padding:14px 10px;font-weight:650;font-size:14px}
+.importbtn{display:block;width:100%;text-align:center;background:#e8f4ff;color:#10243a;border:0;padding:16px;font-size:16px}
+input[type=file]{display:none}.hint{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:0}
+.status{text-align:center;font-size:13px;color:#a8d7ff;min-height:18px}
+footer{margin-top:auto;text-align:center;color:#71869c;font-size:11px;line-height:1.5}
+@media (max-height:720px){main{gap:12px}.cover{width:90px;height:90px;margin-top:0}.cover svg{width:48px;height:48px}.hold{min-height:115px}}
+</style>
+</head>
+<body>
+<main>
+<header><div>SLEEPLISTEN</div><div>☾ <small>Nattläge</small></div></header>
+<div class="cover" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 16 40A25 25 0 0 1 40 8Z"/><path d="M12 14h10M17 9v10M49 10h7M52.5 6.5v7"/></svg></div>
+<h1 id="bookTitle">Ingen ljudbok vald</h1>
+<div class="sub" id="bookSub">Välj en ljudfil från appen Filer</div>
+<section class="panel">
+  <div class="times"><span id="elapsed">00:00</span><span id="remaining">00:00</span></div>
+  <div class="track" style="margin:10px 0"><div class="bar" id="progress"></div></div>
+  <div class="controls">
+    <button class="smallbtn" id="back15">↶ 15 s</button>
+    <button class="smallbtn" id="back30">↶ 30 s</button>
+    <button class="smallbtn" id="back60">↶ 60 s</button>
+  </div>
+</section>
+<button class="hold" id="hold" aria-label="Håll fingret här för att spela">
+  <div class="symbol" id="hand">☝</div><strong id="holdTitle">HÅLL FÖR ATT SPELA</strong><span id="holdSub">Släpp fingret för att pausa</span>
+</button>
+<div class="status" id="status">Redo när du är</div>
+<div class="actions">
+  <button id="saveMark">☆ Spara bokmärke</button>
+  <button id="resume">▶ Återuppta</button>
+</div>
+<label class="importbtn" for="file">＋ Välj ljudbok</label>
+<input id="file" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.aiff,.caf">
+<p class="hint">Tips: Håll fingret kvar på den blå ytan medan du lyssnar. Om du lyfter fingret pausas boken.</p>
+<footer>SleepListen · Ljudfiler spelas lokalt på din enhet. Din ljudbok laddas inte upp.</footer>
+<audio id="audio" preload="metadata"></audio>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), audio=$('audio'), hold=$('hold');
+let currentKey='', objectUrl='', activePointer=null, wakeLock=null, lastSave=0;
+const fmt=s=>{if(!Number.isFinite(s)||s<0)s=0;let n=Math.floor(s);return String(Math.floor(n/3600)).padStart(2,'0')+':'+String(Math.floor(n%3600/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+const storeKey=k=>'sleeplisten:'+k;
+function savePosition(){if(!currentKey||!Number.isFinite(audio.currentTime))return;try{localStorage.setItem(storeKey(currentKey),JSON.stringify({time:audio.currentTime,mark:JSON.parse(localStorage.getItem(storeKey(currentKey))||'{}').mark||0}))}catch(e){}}
+function update(){const d=audio.duration||0,t=audio.currentTime||0;$('elapsed').textContent=fmt(t);$('remaining').textContent='-'+fmt(Math.max(0,d-t));$('progress').style.width=(d?100*t/d:0)+'%';if(Date.now()-lastSave>2500){savePosition();lastSave=Date.now()}}
+function setPlaying(on){hold.classList.toggle('active',on);$('holdTitle').textContent=on?'SPELAR – SLÄPP FÖR ATT PAUSA':'HÅLL FÖR ATT SPELA';$('holdSub').textContent=on?'Fortsätt hålla fingret kvar':'Släpp fingret för att pausa';$('hand').textContent=on?'Ⅱ':'☝';$('status').textContent=on?'Uppspelning pågår':'Pausad'}
+async function acquireWakeLock(){try{if('wakeLock'in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+async function start(){if(!audio.src){$('status').textContent='Välj en ljudbok först';return}try{await audio.play();setPlaying(true);acquireWakeLock()}catch(e){$('status').textContent='Tryck på återuppta för att starta ljudet'}}
+function stop(){audio.pause();setPlaying(false);savePosition();if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null}}
+hold.addEventListener('pointerdown',e=>{if(activePointer!==null)return;activePointer=e.pointerId;hold.setPointerCapture(e.pointerId);start()});
+function endHold(e){if(activePointer===null)return;if(e&&e.pointerId!==undefined&&e.pointerId!==activePointer)return;activePointer=null;stop()}
+hold.addEventListener('pointerup',endHold);hold.addEventListener('pointercancel',endHold);hold.addEventListener('lostpointercapture',()=>{if(activePointer!==null)endHold()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&activePointer!==null)stop();else if(!document.hidden&&audio.paused)setPlaying(false)});
+function seekBack(n){audio.currentTime=Math.max(0,(audio.currentTime||0)-n);update();savePosition()}
+$('back15').onclick=()=>seekBack(15);$('back30').onclick=()=>seekBack(30);$('back60').onclick=()=>seekBack(60);
+$('resume').onclick=()=>start();
+$('saveMark').onclick=()=>{if(!currentKey)return;$('status').textContent='Bokmärke sparat vid '+fmt(audio.currentTime);let x={};try{x=JSON.parse(localStorage.getItem(storeKey(currentKey))||'{}')}catch(e){}x.mark=audio.currentTime;localStorage.setItem(storeKey(currentKey),JSON.stringify(x))};
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;stop();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);audio.src=objectUrl;currentKey=f.name+'|'+f.size;$('bookTitle').textContent=f.name.replace(/\.[^.]+$/,'');$('bookSub').textContent='Laddar ljudbok…';audio.load()});
+audio.addEventListener('loadedmetadata',()=>{const saved=(()=>{try{return JSON.parse(localStorage.getItem(storeKey(currentKey))||'{}')}catch(e){return {}}})();if(saved.time&&saved.time<audio.duration)audio.currentTime=saved.time;$('bookSub').textContent='Ljudbok redo';$('status').textContent=saved.time?'Fortsätt där du slutade':'Redo när du är';update()});
+audio.addEventListener('timeupdate',update);audio.addEventListener('pause',()=>{if(activePointer===null)setPlaying(false)});audio.addEventListener('ended',()=>{stop();$('status').textContent='Ljudboken är slut'});
+window.addEventListener('pagehide',savePosition);
+})();
+</script>
+</body>
+</html>
